@@ -1,7 +1,6 @@
 import hashlib
 import hmac
 import json
-from django.conf import settings
 from decimal import Decimal
 from unittest import mock
 
@@ -12,7 +11,6 @@ from django.urls import reverse
 
 from artapp import payments
 from artapp.models import Artist, ArtistSlot, Payment, SlotPaymentOrder, SlotPlan
-
 
 @override_settings(
     RAZORPAY_KEY_ID='rzp_test_dummy', RAZORPAY_KEY_SECRET='dummy_secret',
