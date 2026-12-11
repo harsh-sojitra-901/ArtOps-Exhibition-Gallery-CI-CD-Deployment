@@ -36,8 +36,8 @@ class PaymentConfigError(Exception):
 
 
 def _keys():
-    key_id = getattr(settings, 'rzp_test_Tw4jcmMTw9xK62', '')
-    key_secret = getattr(settings, '8Qkjg5YG28lgEeoCVIWKcm8l', '')
+    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
+    key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
     if not key_id or not key_secret:
         raise PaymentConfigError(
             'RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set in settings.py. '
