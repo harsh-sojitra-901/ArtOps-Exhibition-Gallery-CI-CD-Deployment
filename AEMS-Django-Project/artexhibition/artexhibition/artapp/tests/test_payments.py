@@ -27,17 +27,6 @@ class SlotFeePaymentTests(TestCase):
         self.slot = ArtistSlot.objects.create(artist=self.artist, plan=self.plan, days=30,
                                               amount=Decimal('500.00'), max_artworks=3)
 
-     def test_debug_razorpay_settings(self):
-        from django.conf import settings
-
-        print("SETTINGS MODULE:", settings.SETTINGS_MODULE)
-        print("RAZORPAY KEY ID:", repr(settings.RAZORPAY_KEY_ID))
-        print("RAZORPAY SECRET SET:", bool(settings.RAZORPAY_KEY_SECRET))
-        print("PAYMENTS MODULE:", payments.__file__)
-
-        self.assertEqual(settings.RAZORPAY_KEY_ID, 'rzp_test_dummy')
-        self.assertEqual(settings.RAZORPAY_KEY_SECRET, 'dummy_secret')
-
     # ---------------- model plumbing ----------------
     def test_slot_gets_a_unique_payment_token_on_save(self):
         self.assertTrue(self.slot.payment_token)
