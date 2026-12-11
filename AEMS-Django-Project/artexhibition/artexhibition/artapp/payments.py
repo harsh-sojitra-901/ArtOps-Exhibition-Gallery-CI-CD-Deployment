@@ -75,8 +75,6 @@ def payment_link(slot):
 # creating an order (called when the artist clicks "Pay")
 # --------------------------------------------------------------------------
 @transaction.atomic
-
-@transaction.atomic
 def create_order(slot):
     slot = ArtistSlot.objects.select_for_update().get(pk=slot.pk)
 
