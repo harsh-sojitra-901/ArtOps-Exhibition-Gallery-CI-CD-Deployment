@@ -1,14 +1,18 @@
+
 name: Test and Security Scan
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   test-and-scan:
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: AEMS-Django-Project/artexhibition/artexhibition
@@ -21,9 +25,26 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: AEMS-Django-Project/artexhibition/artexhibition/requirements.txt
+
+      - name: Verify project structure
+        run: |
+          echo "Current directory:"
+          pwd
+
+          echo "Project files:"
+          ls -la
+
+          echo "Payment test files:"
+          find artapp -name "test_payments.py" -print
+
+          echo "Payment function:"
+          grep -n -A 15 "def create_order" artapp/payments.py
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pip-audit bandit
 
@@ -32,13 +53,33 @@ jobs:
         env:
           DB_ENGINE: sqlite
 
-      - name: Run Django tests
-        run: python manage.py test
+      - name: Verify Razorpay test configuration
+        run: |
+          python manage.py shell -c "
+          from django.conf import settings
+          from artapp.payments import _keys
+          print('Settings module:', settings.SETTINGS_MODULE)
+          print('Razorpay key configured:', bool(settings.RAZORPAY_KEY_ID))
+          print('Razorpay secret configured:', bool(settings.RAZORPAY_KEY_SECRET))
+          "
+        env:
+          DB_ENGINE: sqlite
+          RAZORPAY_KEY_ID: rzp_test_ci_dummy
+          RAZORPAY_KEY_SECRET: ci_dummy_secret
+
+      - name: Run Razorpay payment tests
+        run: |
+          python manage.py test artapp.tests.test_payments -v 2
         env:
           DB_ENGINE: sqlite
 
-      - name: Dependency vulnerability scan (pip-audit)
+      - name: Run all Django tests
+        run: python manage.py test -v 2
+        env:
+          DB_ENGINE: sqlite
+
+      - name: Dependency vulnerability scan
         run: pip-audit
 
-      - name: Static security scan (Bandit)
-        run: bandit -r . -x ./venv,./migrations
+      - name: Static security scan
+        run: bandit -r . -x ./venv,./.venv,./migrations
