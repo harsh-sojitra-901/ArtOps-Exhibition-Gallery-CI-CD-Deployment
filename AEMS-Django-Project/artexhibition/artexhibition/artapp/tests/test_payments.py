@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+from django.conf import settings
 from decimal import Decimal
 from unittest import mock
 
@@ -25,6 +26,11 @@ class SlotFeePaymentTests(TestCase):
         self.plan = SlotPlan.objects.create(name='Starter', days=30, price=Decimal('500.00'), max_artworks=3)
         self.slot = ArtistSlot.objects.create(artist=self.artist, plan=self.plan, days=30,
                                               amount=Decimal('500.00'), max_artworks=3)
+
+
+    def test_razorpay_test_settings_are_applied(self):
+    self.assertEqual(settings.RAZORPAY_KEY_ID, 'rzp_test_dummy')
+    self.assertEqual(settings.RAZORPAY_KEY_SECRET, 'dummy_secret')
 
     # ---------------- model plumbing ----------------
     def test_slot_gets_a_unique_payment_token_on_save(self):
