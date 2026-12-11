@@ -228,21 +228,22 @@ def activate_slot(slot):
 
 @transaction.atomic
 def record_payment(slot, amount, method, reference='', user=None, note='', paid_on=None):
-    slot = ArtistSlot.objects.select_for_update().get(pk=slot.pk)   # locked: an online and a manual payment can't both land at once
-    if slot.status in (ArtistSlot.CANCELLED, ArtistSlot.EXPIRED):
+    locked = ArtistSlot.objects.select_for_update().get(pk=slot.pk)   # locked: an online and a manual payment can't both land at once
+    if locked.status in (ArtistSlot.CANCELLED, ArtistSlot.EXPIRED):
         raise ValidationError('Cannot take payment for a cancelled or expired slot.')
     amount = Decimal(amount)
     if amount <= 0:
         raise ValidationError('Amount must be more than zero.')
-    if amount > slot.balance:
-        raise ValidationError(f'Amount is more than the balance due (Rs. {slot.balance}).')
+    if amount > locked.balance:
+        raise ValidationError(f'Amount is more than the balance due (Rs. {locked.balance}).')
     payment = Payment.objects.create(
-        slot=slot, amount=amount, method=method, reference=reference, received_by=user,
+        slot=locked, amount=amount, method=method, reference=reference, received_by=user,
         note=note, paid_on=paid_on or timezone.now(),
     )
-    slot.refresh_from_db()
-    if slot.status == ArtistSlot.OFFERED and slot.balance <= 0:
-        activate_slot(slot)
+    locked.refresh_from_db()
+    if locked.status == ArtistSlot.OFFERED and locked.balance <= 0:
+        activate_slot(locked)
+    slot.refresh_from_db()   # keep the caller's original object in sync with what actually happened
     return payment
 
 
