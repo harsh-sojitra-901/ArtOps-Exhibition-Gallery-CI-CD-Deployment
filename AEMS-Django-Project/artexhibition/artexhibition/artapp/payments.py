@@ -75,29 +75,56 @@ def payment_link(slot):
 # creating an order (called when the artist clicks "Pay")
 # --------------------------------------------------------------------------
 @transaction.atomic
+
+@transaction.atomic
 def create_order(slot):
     slot = ArtistSlot.objects.select_for_update().get(pk=slot.pk)
+
     if slot.status != ArtistSlot.OFFERED:
         raise ValidationError('This slot is not waiting for payment.')
+
     balance = slot.balance
     if balance <= 0:
         raise ValidationError('Nothing is due on this slot.')
 
+    # Read credentials once and use the same key for the entire operation.
+    key_id, key_secret = _keys()
+
     client = _client()
-    paise = int((balance * 100).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+    paise = int(
+        (balance * 100).quantize(
+            Decimal('1'),
+            rounding=ROUND_HALF_UP
+        )
+    )
+
     try:
         razorpay_order = client.order.create({
             'amount': paise,
             'currency': 'INR',
             'receipt': f'slot-{slot.pk}',
-            'notes': {'slot_id': str(slot.pk), 'artist': slot.artist.name, 'plan': slot.plan.name},
+            'notes': {
+                'slot_id': str(slot.pk),
+                'artist': slot.artist.name,
+                'plan': slot.plan.name,
+            },
         })
-    except Exception:  # noqa: BLE001 - surfaced to the artist as a plain "try again" message
-        logger.exception('Razorpay order.create failed for slot %s', slot.pk)
-        raise ValidationError('Could not start the payment. Please try again in a moment.')
+    except Exception:
+        logger.exception(
+            'Razorpay order.create failed for slot %s',
+            slot.pk
+        )
+        raise ValidationError(
+            'Could not start the payment. Please try again in a moment.'
+        )
 
-    order = SlotPaymentOrder.objects.create(slot=slot, amount=balance, order_id=razorpay_order['id'])
-    key_id, _ = _keys()
+    order = SlotPaymentOrder.objects.create(
+        slot=slot,
+        amount=balance,
+        order_id=razorpay_order['id']
+    )
+
     return {
         'key_id': key_id,
         'order_id': order.order_id,
