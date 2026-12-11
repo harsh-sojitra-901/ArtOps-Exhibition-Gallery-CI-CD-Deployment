@@ -36,8 +36,8 @@ class PaymentConfigError(Exception):
 
 
 def _keys():
-    key_id = getattr(settings, 'RAZORPAY_KEY_ID', '')
-    key_secret = getattr(settings, 'RAZORPAY_KEY_SECRET', '')
+    key_id = getattr(settings, 'rzp_test_Tw4jcmMTw9xK62', '')
+    key_secret = getattr(settings, '8Qkjg5YG28lgEeoCVIWKcm8l', '')
     if not key_id or not key_secret:
         raise PaymentConfigError(
             'RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are not set in settings.py. '
@@ -47,11 +47,13 @@ def _keys():
 
 
 def _client():
+    key_id = getattr(settings, "RAZORPAY_KEY_ID", "")
+    key_secret = getattr(settings, "RAZORPAY_KEY_SECRET", "")
+    if not key_id or not key_secret:
+        raise PaymentConfigError("not configured")
+
     import razorpay  # imported lazily so the whole project does not need the package to run tests unrelated to this
-    key_id, key_secret = _keys()
-    client = razorpay.Client(auth=(key_id, key_secret))
-    client.set_app_details({'title': 'AEMS', 'version': '1.0'})
-    return client
+    return razorpay.Client(auth=(key_id, key_secret))
 
 
 def site_url():
