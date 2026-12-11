@@ -22,3 +22,4 @@ Tests (77): `python manage.py test`
 ## Before going live
 - Set DJANGO_DEBUG=0, a real DJANGO_SECRET_KEY, DJANGO_ALLOWED_HOSTS.
 - Slot plan prices are placeholders.
+- Demo
