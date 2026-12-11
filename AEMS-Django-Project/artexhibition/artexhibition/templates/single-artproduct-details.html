@@ -1,0 +1,75 @@
+{% extends 'base1.html' %}
+{% load static %}
+
+{% block content %}
+			<!-- start banner Area -->
+			<section class="banner-area relative has-photo" id="home" style="background-image: linear-gradient(180deg, rgba(244,241,234,0) 0%, var(--paper) 96%), linear-gradient(120deg, rgba(20,19,17,0.78) 0%, rgba(217,79,43,0.55) 100%), url('{{ sinprod.images.url }}'); background-size:cover,cover,cover; background-position:center,center,center 42%; background-blend-mode:normal,multiply,normal;">
+				<div class="overlay overlay-bg"></div>
+				<div class="container">
+					<div class="row d-flex align-items-center justify-content-center">
+						<div class="about-content col-lg-12 text-center">
+							<h1 class="text-accent">{{sinprod.title}}</h1>
+						</div>
+					</div>
+				</div>
+			</section>
+			<!-- End banner Area -->
+
+			<section class="upcoming-event-area section-gap" id="events">
+				<div class="container">
+					<span class="event-crumb reveal">
+						<a href="{% url 'index' %}">Home</a> / <a href="{% url 'art_product_list' %}">Art Products</a> / <span class="accent">{{sinprod.title}}</span>
+					</span>
+					<div class="row single-events reveal">
+						<div class="col-lg-6 product-visual">
+							<div class="p-main">
+								<img id="mainProdImg" src="{{sinprod.images.url}}" alt="{{sinprod.title}}">
+							</div>
+							<div class="p-thumbs">
+								<div onclick="document.getElementById('mainProdImg').src=this.querySelector('img').src;">
+									<img src="{{sinprod.images.url}}" alt="">
+								</div>
+								{% if sinprod.image1 %}<div onclick="document.getElementById('mainProdImg').src=this.querySelector('img').src;"><img src="{{sinprod.image1.url}}" alt=""></div>{% endif %}
+								{% if sinprod.image2 %}<div onclick="document.getElementById('mainProdImg').src=this.querySelector('img').src;"><img src="{{sinprod.image2.url}}" alt=""></div>{% endif %}
+								{% if sinprod.image3 %}<div onclick="document.getElementById('mainProdImg').src=this.querySelector('img').src;"><img src="{{sinprod.image3.url}}" alt=""></div>{% endif %}
+								{% if sinprod.image4 %}<div onclick="document.getElementById('mainProdImg').src=this.querySelector('img').src;"><img src="{{sinprod.image4.url}}" alt=""></div>{% endif %}
+							</div>
+						</div>
+						<div class="col-lg-6 product-info">
+							<span class="cat-tag">Cat. No. {{sinprod.referencenumber}} &mdash; {{sinprod.artmedium.artmedium|default:"Mixed Medium"}}</span>
+							<h4>{{sinprod.title}}</h4>
+							<h6>by {{sinprod.artist.name|default:"Unknown Artist"}}</h6>
+							<p>{{sinprod.description}}</p>
+							<div class="spec-grid">
+								<div><p><strong>Dimension</strong>{{sinprod.dimension}}</p></div>
+								<div><p><strong>Orientation</strong>{{sinprod.orientation}}</p></div>
+								<div><p><strong>Size</strong>{{sinprod.size}}</p></div>
+								<div><p><strong>Added</strong>{{sinprod.creationdate|date:"M d, Y"}}</p></div>
+							</div>
+							<p class="price"><sup>$</sup>{{sinprod.sellingprice}}</p>
+							<a href="{% url 'enquiry' sinprod.id %}" class="primary-btn text-uppercase">Send an Enquiry &rarr;</a>
+							{% if sinprod.artist %}
+							<div class="artist-chip">
+								<img class="avatar" src="{{ sinprod.artist.photo_url }}" alt="{{ sinprod.artist.name }}" style="object-fit:cover">
+								<div><h5>{{sinprod.artist.name}}</h5><p>{% if sinprod.artist.is_verified %}<span class="verified-tick">&#10003; VERIFIED ARTIST</span>{% else %}Artist on view at AEMS{% endif %}</p></div>
+							</div>
+							{% endif %}
+						</div>
+					</div>
+
+					{% if related %}
+					<div class="sec-head reveal" style="padding:60px 0 24px"><div><span class="tag">&#10022; More</span><h2>More by {{ sinprod.artist.name }}</h2></div></div>
+					<div class="row">
+						{% for r in related %}
+						<div class="col-lg-4 col-md-6"><div class="single-exhibition reveal">
+							<a href="{% url 'view_singleproduct' r.id %}"><div class="thumb"><img class="img-fluid" src="{{ r.images.url }}" alt="{{ r.title }}"></div></a>
+							<div class="body"><a href="{% url 'view_singleproduct' r.id %}"><h4>{{ r.title }}</h4></a>
+							<div class="meta-bottom"><p class="price">${{ r.sellingprice }}</p><a href="{% url 'view_singleproduct' r.id %}" class="btn btn-success">View</a></div></div>
+						</div></div>
+						{% endfor %}
+					</div>
+					{% endif %}
+				</div>
+			</section>
+
+			{% endblock %}

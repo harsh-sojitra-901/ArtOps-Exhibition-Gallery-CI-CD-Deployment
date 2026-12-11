@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-8"><h1>Slot: {{ slot.artist.name }} <small><span class="badge badge-{% if slot.status == 'active' %}success{% elif slot.status == 'offered' %}warning{% else %}secondary{% endif %}">{{ slot.get_status_display }}</span></small></h1></div>
+      <div class="col-sm-4"><ol class="breadcrumb float-sm-right"><li class="breadcrumb-item"><a href="{% url 'slots_list' %}">Slots</a></li><li class="breadcrumb-item active">#{{ slot.pk }}</li></ol></div>
+    </div>
+  </div>
+</section>
+<section class="content">
+  <div class="container-fluid">
+    {% include 'panel/_messages.html' %}
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card"><div class="card-header"><h3 class="card-title">Details</h3></div>
+          <div class="card-body">
+            <table class="table table-sm">
+              <tr><th>Plan</th><td>{{ slot.plan.name }} ({{ slot.days }} days, up to {{ slot.max_artworks }} works)</td></tr>
+              <tr><th>Amount</th><td>Rs. {{ slot.amount }}</td></tr>
+              <tr><th>Paid</th><td>Rs. {{ slot.amount_paid }}</td></tr>
+              <tr><th>Balance</th><td>Rs. {{ slot.balance }}</td></tr>
+              <tr><th>Period</th><td>{% if slot.start_date %}{{ slot.start_date|date:"d M Y" }} &rarr; {{ slot.end_date|date:"d M Y" }}{% if slot.days_left is not None %} ({{ slot.days_left }} days left){% endif %}{% else %}Not started - waiting for payment{% endif %}</td></tr>
+            </table>
+            {% if slot.status == 'offered' and not payments %}
+            <form method="post" action="{% url 'slot_cancel' slot.pk %}" onsubmit="return confirm('Cancel this offer?');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel offer</button></form>
+            {% elif slot.status == 'active' %}
+            <form method="post" action="{% url 'slot_cancel' slot.pk %}" onsubmit="return confirm('Cancel the running slot? The art will be hidden immediately.');">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel running slot</button></form>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Artworks in this slot ({{ artworks|length }}/{{ slot.max_artworks }})</h3></div>
+          <div class="card-body">
+            {% for a in artworks %}<div>{{ a.title }}</div>{% empty %}<span class="text-muted">Nothing attached yet. Artworks join automatically when the slot goes active.</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        {% if pay_link %}
+        <div class="card card-outline card-info"><div class="card-header"><h3 class="card-title">Artist's online pay link</h3></div>
+          <div class="card-body">
+            <p class="text-muted mb-2">This was already e-mailed to the artist. Copy it here if you need to share it another way (e.g. while testing locally).</p>
+            <div class="input-group">
+              <input type="text" class="form-control" id="payLinkInput" value="{{ pay_link }}" readonly>
+              <div class="input-group-append">
+                <button class="btn btn-outline-secondary" type="button"
+                        onclick="var el=document.getElementById('payLinkInput'); el.select(); el.setSelectionRange(0,99999); navigator.clipboard.writeText(el.value);">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% if can_pay %}
+        <div class="card card-primary card-outline"><div class="card-header"><h3 class="card-title">Record a manual payment</h3></div>
+          <form method="post" action="{% url 'slot_pay' slot.pk %}">{% csrf_token %}
+            <div class="card-body">
+              {% for f in pay_form %}<div class="form-group"><label>{{ f.label }}</label>{{ f }}</div>{% endfor %}
+              <small class="text-muted">Use this only for a payment the artist made outside the site (cash, UPI, bank transfer).
+                The slot becomes ACTIVE (and the art goes live) when the full amount is received -
+                the same way as when the artist pays online.</small>
+            </div>
+            <div class="card-footer"><button class="btn btn-success">Save payment</button></div>
+          </form>
+        </div>
+        {% endif %}
+        <div class="card"><div class="card-header"><h3 class="card-title">Payments</h3></div>
+          <div class="card-body p-0"><table class="table table-sm mb-0">
+            {% for p in payments %}<tr><td>{{ p.paid_on|date:"d M Y" }}</td><td>Rs. {{ p.amount }}</td><td>{{ p.get_method_display }}</td><td>{{ p.reference }}</td></tr>
+            {% empty %}<tr><td class="text-muted p-3">No payments yet.</td></tr>{% endfor %}
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

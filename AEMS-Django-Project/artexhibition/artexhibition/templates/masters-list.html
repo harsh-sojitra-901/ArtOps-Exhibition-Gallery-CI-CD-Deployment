@@ -1,0 +1,26 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block content %}
+<section class="banner-area relative" id="home"><div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">The Masters</h1>
+    <p class="text-white link-nav"><a href="{% url 'index' %}">Home</a> &nbsp;/&nbsp; Masters</p></div></div></div>
+</section>
+<section class="section-gap"><div class="container">
+  <p class="muted-note" style="text-align:left;max-width:760px">A reference collection of classic works that are in the public domain or openly licensed. These pieces are shown for inspiration and learning &mdash; <strong>they are not for sale</strong>. Each work links to its source.</p>
+  <div class="chips">
+    <a href="{% url 'masters_list' %}" class="chip {% if not selected %}on{% endif %}">All</a>
+    {% for m in masters %}<a href="?artist={{ m.id }}" class="chip {% if selected == m.id|stringformat:'s' %}on{% endif %}">{{ m.name }}</a>{% endfor %}
+  </div>
+  <div class="masters-grid">
+    {% for w in works %}
+    <a class="master-card reveal" href="{% url 'master_work' w.id %}">
+      <div class="m-img">{% if w.image %}<img src="{{ w.image.url }}" alt="{{ w.title }}" loading="lazy">{% else %}<div class="m-ph"><span>{{ w.title }}</span></div>{% endif %}</div>
+      <div class="m-body"><span class="fnum">{{ w.year_text }}</span><h4>{{ w.title }}</h4><p>{{ w.master.name }}</p></div>
+    </a>
+    {% empty %}
+    <p>No works have been added yet.</p>
+    {% endfor %}
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block content %}
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">Showcase your art</h1>
+    <p class="text-white link-nav"><a href="{% url 'index' %}">Home</a> &nbsp;/&nbsp; For Artists</p>
+  </div></div></div>
+</section>
+
+{% include '_pub_messages.html' %}
+
+<section class="section-gap">
+  <div class="container">
+    <div class="sec-head reveal" style="padding:0 0 30px;"><div><span class="tag">&#10022; How it works</span><h2>From application to online in four steps</h2></div></div>
+    <div class="how-grid reveal">
+      <div><span class="fnum">01</span><h4>Apply</h4><p>Send us your details and 1&ndash;3 sample artworks using the form below.</p></div>
+      <div><span class="fnum">02</span><h4>We verify</h4><p>Our team checks your identity, portfolio and that the work is original. We may ask for a short video.</p></div>
+      <div><span class="fnum">03</span><h4>Choose a slot</h4><p>Once approved you get a display slot: your art stays online for a fixed number of days.</p></div>
+      <div><span class="fnum">04</span><h4>Go live</h4><p>After the slot fee is received your art goes live, and visitors can send enquiries.</p></div>
+    </div>
+
+    {% if plans %}
+    <div class="sec-head reveal" style="padding:60px 0 30px;"><div><span class="tag">&#10022; Display slots</span><h2>Simple pricing by duration</h2></div></div>
+    <div class="plan-grid reveal">
+      {% for p in plans %}
+      <div class="plan-card">
+        <span class="fnum">{{ p.days }} DAYS</span>
+        <h4>{{ p.name }}</h4>
+        <p class="plan-price">Rs. {{ p.price|floatformat:"-2" }}</p>
+        <p>Up to {{ p.max_artworks }} artworks{% if p.description %}<br>{{ p.description }}{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="muted-note">You only pay after your application is approved. Applying is free.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-gap" style="padding-top:0" id="apply-form">
+  <div class="container">
+    <div class="sec-head reveal" style="padding:0 0 30px;"><div><span class="tag">&#10022; Apply</span><h2>Tell us about you and your work</h2></div>
+      <a href="{% url 'apply_status' %}">Already applied? Check status &rarr;</a></div>
+
+    <form method="post" enctype="multipart/form-data" class="apply-form reveal" novalidate>
+      {% csrf_token %}
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      {% if form.non_field_errors %}<div class="pub-alert pub-alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+      <h5 class="form-sec">Your details</h5>
+      <div class="row">
+        <div class="col-md-6 fg">{{ form.full_name.label_tag }}{{ form.full_name }}{{ form.full_name.errors }}</div>
+        <div class="col-md-6 fg">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+        <div class="col-md-6 fg">{{ form.mobnum.label_tag }}{{ form.mobnum }}{{ form.mobnum.errors }}</div>
+        <div class="col-md-6 fg">{{ form.city.label_tag }}{{ form.city }}{{ form.city.errors }}</div>
+        <div class="col-12 fg">{{ form.bio.label_tag }}{{ form.bio }}<small>{{ form.bio.help_text }}</small>{{ form.bio.errors }}</div>
+        <div class="col-md-6 fg">{{ form.portfolio_url.label_tag }}{{ form.portfolio_url }}{{ form.portfolio_url.errors }}</div>
+        <div class="col-md-6 fg">{{ form.instagram.label_tag }}{{ form.instagram }}{{ form.instagram.errors }}</div>
+        <div class="col-12 fg">{{ form.photo.label_tag }}{{ form.photo }}{{ form.photo.errors }}</div>
+      </div>
+
+      <h5 class="form-sec">Sample artworks <small>(at least one &mdash; JPG/PNG/WEBP, max 5&nbsp;MB each)</small></h5>
+      {% for r in sample_rows %}
+      <div class="sample-box">
+        <strong>Sample {{ r.n }}</strong>
+        <div class="row">
+          <div class="col-md-6 fg"><label>Title</label>{{ r.title }}{{ r.title.errors }}</div>
+          <div class="col-md-6 fg"><label>Image</label>{{ r.image }}{{ r.image.errors }}</div>
+          <div class="col-md-6 fg"><label>Size (e.g. 24 x 30 in)</label>{{ r.dimension }}</div>
+          <div class="col-md-6 fg"><label>Your asking price (Rs.)</label>{{ r.price }}{{ r.price.errors }}</div>
+          <div class="col-12 fg"><label>About this artwork</label>{{ r.description }}</div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="fg check">{{ form.agreed_terms }} <label for="{{ form.agreed_terms.id_for_label }}">I confirm that the artworks are my own original work and that the details above are true. I understand AEMS verifies every artist before listing.</label>{{ form.agreed_terms.errors }}</div>
+      <button class="primary-btn text-uppercase" type="submit">Send application &rarr;</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

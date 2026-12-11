@@ -1,0 +1,37 @@
+<!-- start footer Area -->
+<footer class="footer-area">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <span class="footer-brand">AEMS<span class="dot">.</span></span>
+                <p class="footer-tagline">A curated online exhibition space for original artwork — real dimensions, honest pricing, and a direct line to the artist behind every piece.</p>
+            </div>
+            <div class="col-lg-2 col-md-2 col-6 mb-4 footer-cols">
+                <h5>Explore</h5>
+                <a href="{% url 'index' %}">Home</a>
+                <a href="{% url 'art_product_list' %}">Art Products</a>
+                <a href="{% url 'masters_list' %}">The Masters</a>
+                {% for t in arttypes|slice:":4" %}<a href="{% url 'arttype_detail' t.id %}">{{ t.arttype }}</a>{% endfor %}
+                <a href="{% url 'aboutus' %}">About Us</a>
+            </div>
+            <div class="col-lg-2 col-md-2 col-6 mb-4 footer-cols">
+                <h5>Support</h5>
+                <a href="{% url 'apply' %}">Apply as an Artist</a>
+                <a href="{% url 'apply_status' %}">Check application status</a>
+                <a href="{% url 'contactus' %}">Contact Us</a>
+                <a href="{% url 'login' %}">Admin Login</a>
+            </div>
+            <div class="col-lg-3 col-md-2 col-6 mb-4 footer-cols">
+                <h5>Hours</h5>
+                <a href="#">Mon &ndash; Fri: 10am &ndash; 5pm</a>
+                <a href="#">Sat: 12pm &ndash; 3pm</a>
+                <a href="#">Sunday Closed</a>
+            </div>
+        </div>
+        <div class="footer-bottom-line">
+            <span>AEMS &copy; {% now "Y" %} &middot; Art Exhibition Management System</span>
+            <span>Built with Django</span>
+        </div>
+    </div>
+</footer>
+<!-- End footer Area -->

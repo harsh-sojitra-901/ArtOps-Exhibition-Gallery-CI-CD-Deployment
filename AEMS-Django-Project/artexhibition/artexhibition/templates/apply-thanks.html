@@ -1,0 +1,14 @@
+{% extends 'base1.html' %}
+{% block content %}
+<section class="banner-area relative" id="home"><div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">Application received</h1></div></div></div>
+</section>
+<section class="section-gap"><div class="container" style="max-width:720px;text-align:center">
+  <h2>Thank you!</h2>
+  <p style="font-size:18px">Your reference number is</p>
+  <p class="plan-price" style="font-size:42px">{{ reference }}</p>
+  <p>Keep it safe &mdash; you can follow the progress on the status page with this number and your e-mail. Our team will verify your work and contact you.</p>
+  <a href="{% url 'apply_status' %}" class="primary-btn text-uppercase">Check status</a>
+</div></section>
+{% endblock %}

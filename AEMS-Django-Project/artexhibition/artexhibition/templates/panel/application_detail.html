@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-8"><h1>Application {{ application.reference }}
+        <small><span class="badge badge-{% if application.status == 'approved' %}success{% elif application.status == 'rejected' %}danger{% elif application.status == 'info_needed' %}info{% else %}warning{% endif %}">{{ application.get_status_display }}</span></small></h1></div>
+      <div class="col-sm-4"><ol class="breadcrumb float-sm-right">
+        <li class="breadcrumb-item"><a href="{% url 'applications_list' %}">Applications</a></li>
+        <li class="breadcrumb-item active">{{ application.reference }}</li></ol></div>
+    </div>
+  </div>
+</section>
+<section class="content">
+  <div class="container-fluid">
+    {% include 'panel/_messages.html' %}
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card"><div class="card-header"><h3 class="card-title">Applicant</h3></div>
+          <div class="card-body">
+            {% if application.photo %}<img src="{{ application.photo.url }}" width="90" height="90" style="object-fit:cover;border-radius:50%;float:right;">{% endif %}
+            <p><strong>{{ application.full_name }}</strong><br>{{ application.email }} &middot; {{ application.mobnum }}<br>{{ application.city }}</p>
+            <p>{% if application.portfolio_url %}Portfolio: <a href="{{ application.portfolio_url }}" target="_blank" rel="noopener noreferrer">{{ application.portfolio_url }}</a><br>{% endif %}
+               {% if application.instagram %}Instagram: {{ application.instagram }}{% endif %}</p>
+            <p class="text-muted" style="white-space:pre-line">{{ application.bio }}</p>
+            <small class="text-muted">Applied {{ application.submitted_at|date:"d M Y H:i" }}</small>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Sample artworks ({{ samples|length }})</h3></div>
+          <div class="card-body">
+            <div class="row">
+              {% for s in samples %}
+              <div class="col-sm-6 mb-3">
+                <a href="{{ s.image.url }}" target="_blank"><img src="{{ s.image.url }}" class="img-fluid" style="border-radius:10px;max-height:220px;width:100%;object-fit:cover;"></a>
+                <strong>{{ s.title }}</strong><br>
+                <small>{{ s.dimension }}{% if s.expected_price %} &middot; asks Rs. {{ s.expected_price }}{% endif %}</small>
+                <p class="small text-muted mb-0">{{ s.description }}</p>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card card-primary card-outline"><div class="card-header"><h3 class="card-title">Verification &mdash; {{ application.checklist_progress }}/4 done</h3></div>
+          <form method="post">{% csrf_token %}
+          <div class="card-body">
+            {% for f in form.visible_fields %}
+              {% if f.field.widget.input_type == 'checkbox' %}
+              <div class="form-check mb-2">{{ f }} <label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+              {% else %}
+              <div class="form-group"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}<small class="text-muted">{{ f.help_text }}</small></div>
+              {% endif %}
+            {% endfor %}
+            <p class="small text-muted">Tip: do a reverse-image search on the samples, check the portfolio links and ask for a short video of the artist working before ticking.</p>
+          </div>
+          <div class="card-footer">
+            <button name="action" value="save" class="btn btn-secondary">Save review</button>
+            {% if application.is_open %}
+            <button name="action" value="info" class="btn btn-info">Ask for more info</button>
+            <button name="action" value="reject" class="btn btn-danger" onclick="return confirm('Reject this application?');">Reject</button>
+            <button name="action" value="approve" class="btn btn-success" {% if not application.checklist_complete %}title="Tick all four checks and save first"{% endif %}>Approve</button>
+            {% endif %}
+          </div>
+          </form>
+        </div>
+
+        {% if artist %}
+        <div class="card"><div class="card-header"><h3 class="card-title">Display slot</h3></div>
+          <div class="card-body">
+            <p>Artist <strong>{{ artist.name }}</strong> is verified.</p>
+            <form method="post" action="{% url 'application_offer' application.pk %}" class="form-inline mb-3">{% csrf_token %}
+              <select name="plan" class="form-control mr-2" required>
+                <option value="">Choose a plan</option>
+                {% for p in plans %}<option value="{{ p.id }}">{{ p.name }} - {{ p.days }} days - Rs. {{ p.price }} (max {{ p.max_artworks }} works)</option>{% endfor %}
+              </select>
+              <button class="btn btn-primary">Offer slot</button>
+            </form>
+            {% if not plans %}<p class="text-warning">No active slot plans yet. <a href="{% url 'plan_add' %}">Create one</a> first.</p>{% endif %}
+            {% for s in slots %}
+              <div><a href="{% url 'slot_detail' s.pk %}">{{ s.plan.name }} &middot; Rs. {{ s.amount }}</a> <span class="badge badge-secondary">{{ s.get_status_display }}</span></div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

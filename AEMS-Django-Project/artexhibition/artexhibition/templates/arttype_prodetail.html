@@ -1,0 +1,33 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block content %}
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">{{ arttype_id.arttype }}</h1>
+    <p class="text-white link-nav"><a href="{% url 'index' %}">Home</a> &nbsp;/&nbsp; <a href="{% url 'art_product_list' %}">Art Products</a> &nbsp;/&nbsp; {{ arttype_id.arttype }}</p>
+  </div></div></div>
+</section>
+<section class="upcoming-exibition-area section-gap">
+  <div class="container">
+    <div class="row">
+      {% for i in artproducts %}
+      <div class="col-lg-4 col-md-6">
+        <div class="single-exhibition reveal">
+          <a href="{% url 'view_singleproduct' i.id %}"><div class="thumb"><img class="img-fluid" src="{{ i.images.url }}" alt="{{ i.title }}"></div></a>
+          <div class="body">
+            <p class="date">{{ i.creationdate|date:"M d, Y" }}</p>
+            <a href="{% url 'view_singleproduct' i.id %}"><h4>{{ i.title }}{% if i.artist %} by {{ i.artist.name }}{% endif %}</h4></a>
+            <p class="desc">{{ i.description|truncatechars:150 }}</p>
+            <p class="desc">Medium: {{ i.artmedium.artmedium|default:"-" }}</p>
+            <div class="meta-bottom"><p class="price">${{ i.sellingprice }}</p><a href="{% url 'view_singleproduct' i.id %}" class="btn btn-success">View Details</a></div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12"><p class="muted-note">No artworks of this type are on display right now.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

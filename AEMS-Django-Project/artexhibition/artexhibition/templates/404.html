@@ -1,0 +1,9 @@
+{% extends 'base1.html' %}
+{% block content %}
+<section class="section-gap"><div class="container" style="text-align:center;padding:80px 0">
+  <span class="fnum">404</span>
+  <h1 style="font-size:clamp(40px,8vw,90px)">Page not <span class="serif" style="color:var(--accent)">found</span></h1>
+  <p>The page you are looking for does not exist, or the artwork is no longer on display.</p>
+  <a class="primary-btn text-uppercase" href="{% url 'index' %}">Back to home</a>
+</div></section>
+{% endblock %}

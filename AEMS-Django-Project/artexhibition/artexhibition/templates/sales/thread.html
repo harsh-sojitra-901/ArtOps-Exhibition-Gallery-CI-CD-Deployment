@@ -1,0 +1,111 @@
+{% extends 'base1.html' %}
+{% block content %}
+{% include 'sales/_style.html' %}
+<div class="sx">
+ <div class="wrap">
+  <h2>Enquiry {{ enquiry.enquirynumber }}{% if art %}: {{ art.title }}{% endif %}</h2>
+  <p class="muted">
+    {% if role == 'artist' %}You are viewing this as the artist. Keep this link private.
+    {% else %}Your conversation with the artist. Keep this link private.{% endif %}
+  </p>
+
+  {% include 'sales/_messages.html' %}
+
+  <div class="grid">
+    <aside class="card art">
+      {% if art %}
+        <img src="{{ art.images.url }}" alt="{{ art.title }}">
+        <h3>{{ art.title }}</h3>
+        <p class="muted" style="margin:0 0 10px">by {{ art.artist.name|default:"the artist" }}</p>
+        <p style="margin:0 0 12px"><strong>Rs. {{ art.sellingprice }}</strong></p>
+        <span class="pill {{ art.display_sale_status }}">
+          {% if art.display_sale_status == 'sold' %}Sold{% elif art.display_sale_status == 'reserved' %}Reserved{% else %}Available{% endif %}
+        </span>
+      {% else %}
+        <p>This artwork is no longer listed.</p>
+      {% endif %}
+
+      <hr style="border:0;border-top:1px solid rgba(20,18,16,.14);margin:20px 0">
+      <h3>{% if role == 'artist' %}Buyer{% else %}Your details{% endif %}</h3>
+      <dl>
+        <dt>Name</dt><dd>{{ enquiry.fullname|default:"-" }}</dd>
+        {% if role == 'buyer' or show_contact %}
+          <dt>E-mail</dt><dd>{{ enquiry.email|default:"-" }}</dd>
+          <dt>Mobile</dt><dd>{{ enquiry.mobnum|default:"-" }}</dd>
+        {% endif %}
+      </dl>
+      {% if role == 'artist' and not show_contact %}
+        <p class="muted" style="font-size:14px">The buyer&rsquo;s e-mail and mobile number appear after you accept this enquiry.</p>
+      {% endif %}
+    </aside>
+
+    <section class="card">
+      {% if sale %}
+        <div class="note">
+          <strong>Sale {{ sale.reference }}: Rs. {{ sale.agreed_price }}</strong><br>
+          {% if sale.status == 'reported' %}
+            Waiting for the buyer to confirm.
+            {% if role == 'buyer' %}<br><a class="btn-l" style="margin-top:10px" href="{% url 'sale_confirm' sale.buyer_token %}">Confirm my purchase</a>{% endif %}
+          {% elif sale.status == 'confirmed' %}
+            Confirmed.{% if role == 'artist' %} Site commission ({{ sale.commission_percent }}%): Rs. {{ sale.commission_amount }}, due by {{ sale.commission_due_on|date:"d M Y" }}. You keep Rs. {{ sale.artist_amount }}.{% endif %}
+          {% elif sale.status == 'disputed' %}
+            The buyer raised a problem. Our team is looking into it.
+          {% elif sale.status == 'commission_paid' %}
+            Completed.{% if role == 'artist' %} Commission received. Thank you!{% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if role == 'artist' and can_decide %}
+        <div class="note">
+          Accepting holds this artwork for {{ reserve_hours }} hours and closes other enquiries for it.
+          Take the payment <strong>directly from the buyer</strong>. A commission of {{ commission_percent }}% of the sale price is due to AEMS within {{ due_days }} days of the sale.
+        </div>
+        <form method="post" class="row" style="margin:0 0 20px">{% csrf_token %}
+          <button class="accent" name="action" value="accept">Accept enquiry</button>
+          <button class="ghost" name="action" value="decline" onclick="return confirm('Decline this enquiry?')">Decline</button>
+        </form>
+      {% elif role == 'artist' and enquiry.artist_status == 'new' %}
+        <div class="alert">This artwork is no longer available, so the enquiry cannot be accepted.</div>
+      {% endif %}
+
+      {% if enquiry.artist_status == 'declined' %}<div class="alert">This enquiry was declined.</div>{% endif %}
+      {% if enquiry.artist_status == 'closed' %}<div class="alert">This enquiry is closed (the artwork was reserved or sold, or the hold ended).</div>{% endif %}
+
+      <h3>Conversation</h3>
+      <div class="thread">
+        {% for m in thread %}
+          <div class="msg {% if m.sender == role %}mine{% endif %}">
+            <small>{% if m.sender == 'artist' %}Artist{% else %}{{ enquiry.fullname|default:"Visitor" }}{% endif %} &middot; {{ m.created_at|date:"d M, H:i" }}</small>
+            {{ m.body }}
+          </div>
+        {% empty %}
+          <p class="muted">No messages yet.</p>
+        {% endfor %}
+      </div>
+
+      {% if enquiry.artist_status == 'new' or enquiry.artist_status == 'accepted' %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="message">
+        <label for="id_body">Your message</label>
+        <textarea id="id_body" name="body" rows="3" maxlength="2000" required></textarea>
+        <div class="row"><button type="submit">Send message</button></div>
+      </form>
+      {% endif %}
+
+      {% if can_report %}
+      <hr style="border:0;border-top:1px solid rgba(20,18,16,.14);margin:24px 0">
+      <h3>Sold this artwork?</h3>
+      <p class="muted">Enter the price the buyer agreed to pay. The buyer will get an e-mail to confirm, and the artwork moves to the Sold section once they do.</p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="sold">
+        <label for="id_price">Agreed price (Rs.)</label>
+        <input id="id_price" type="number" name="price" min="0.01" step="0.01" required>
+        <div class="row"><button class="accent" type="submit" onclick="return confirm('Report this artwork as sold at this price?')">Mark as sold</button></div>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+ </div>
+</div>
+{% endblock %}

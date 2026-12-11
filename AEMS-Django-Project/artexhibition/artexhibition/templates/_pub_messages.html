@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="container" style="margin-top:24px">
+  {% for message in messages %}
+  <div class="pub-alert pub-alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}

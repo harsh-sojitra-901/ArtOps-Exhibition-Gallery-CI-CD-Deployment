@@ -1,0 +1,29 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block content %}
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">Enquiry</h1>
+    <p class="text-white link-nav"><a href="{% url 'index' %}">Home</a> &nbsp;/&nbsp; <a href="{% url 'view_singleproduct' sinprod.id %}">{{ sinprod.title }}</a></p>
+  </div></div></div>
+</section>
+{% include '_pub_messages.html' %}
+<section class="contact-page-area section-gap">
+  <div class="container" style="max-width:860px">
+    <div class="title text-center"><h3 class="mb-10">Enquiry for &ldquo;{{ sinprod.title }}&rdquo; <small class="mono">(Ref. {{ sinprod.referencenumber }})</small></h3></div>
+    <form class="apply-form" action="{% url 'enquiry_details' %}" method="POST" novalidate>
+      {% csrf_token %}
+      <input name="prod_id" type="hidden" value="{{ sinprod.id }}">
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="row">
+        <div class="col-md-6 fg"><label>Full name</label><input name="fullname" type="text" required maxlength="250" value="{{ posted.fullname }}" placeholder="Your full name"></div>
+        <div class="col-md-6 fg"><label>E-mail</label><input name="email" type="email" required value="{{ posted.email }}" placeholder="you@example.com"></div>
+        <div class="col-md-6 fg"><label>Mobile number</label><input name="mobnum" type="text" required inputmode="tel" maxlength="15" value="{{ posted.mobnum }}" placeholder="10-digit mobile number"></div>
+        <div class="col-12 fg"><label>Message</label><textarea name="message" required maxlength="2000" placeholder="Tell us what you would like to know">{{ posted.message }}</textarea></div>
+      </div>
+      <button class="primary-btn text-uppercase" type="submit">Send enquiry &rarr;</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

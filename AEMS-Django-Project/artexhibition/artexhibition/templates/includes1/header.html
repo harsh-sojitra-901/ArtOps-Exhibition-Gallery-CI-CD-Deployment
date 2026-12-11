@@ -1,0 +1,37 @@
+{% load static %}
+<div class="ticker"><div class="ticker-track">
+<span>ONLINE ART EXHIBITION</span><span>ORIGINAL ARTWORK ONLY</span><span>DIRECT ARTIST ENQUIRY</span><span>NEW WORKS EVERY MONTH</span>
+<span>ONLINE ART EXHIBITION</span><span>ORIGINAL ARTWORK ONLY</span><span>DIRECT ARTIST ENQUIRY</span><span>NEW WORKS EVERY MONTH</span>
+</div></div>
+<header id="header">
+    <div class="container header-top">
+        <div class="row">
+            <div class="col-6 top-head-left">
+                <ul>
+                    <li><a href="{% url 'login' %}">Admin</a></li>
+                    <li><a href="{% url 'contactus' %}">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <hr>
+  <div class="container">
+      <div class="row align-items-center justify-content-between d-flex">
+        <div id="logo">
+          <a href="{% url 'index' %}">AEMS<span class="dot">.</span></a>
+        </div>
+        <nav id="nav-menu-container">
+          <ul class="nav-menu">
+            {% with current=request.resolver_match.url_name %}
+            <li {% if current == 'index' %}class="menu-active"{% endif %}><a href="{% url 'index' %}">Home</a></li>
+            <li {% if current == 'art_product_list' or current == 'view_singleproduct' or current == 'arttype_detail' or current == 'enquiry' %}class="menu-active"{% endif %}><a href="{% url 'art_product_list' %}">Exhibitions</a></li>
+            <li {% if current == 'masters_list' or current == 'master_work' %}class="menu-active"{% endif %}><a href="{% url 'masters_list' %}">Masters</a></li>
+            <li {% if current == 'aboutus' %}class="menu-active"{% endif %}><a href="{% url 'aboutus' %}">About</a></li>
+            <li {% if current == 'contactus' %}class="menu-active"{% endif %}><a href="{% url 'contactus' %}">Contact</a></li>
+            <li><a href="{% url 'apply' %}" class="nav-pill">For Artists &rarr;</a></li>
+            {% endwith %}
+          </ul>
+        </nav><!-- #nav-menu-container -->
+      </div>
+  </div>
+</header><!-- #header -->

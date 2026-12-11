@@ -1,0 +1,197 @@
+{% extends 'base1.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  /* ============ Hero: artwork ki image peeche, text uske upar ============ */
+  .hero.hero--bg { position: relative; isolation: isolate; }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: -1;
+    background-size: cover; background-position: center;
+    opacity: .3;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  }
+
+  /* ============ "On View Now": poora clickable live card ============ */
+  .hero .hero-sub { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+  .live-card {
+    position: relative; display: block; overflow: hidden; border-radius: 22px;
+    height: clamp(300px, 34vw, 440px); background: #1c1a17; text-decoration: none;
+  }
+  /* Same image blur hokar peeche, taaki poori painting bina crop ke beech mein dikhe */
+  .live-card .live-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: blur(28px) saturate(1.1); transform: scale(1.25); opacity: .85; }
+  .live-card .live-art { position: relative; display: block; width: 100%; height: 100%; box-sizing: border-box;
+    object-fit: contain; padding: 20px 20px 84px; }
+  .live-badge {
+    position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(20, 18, 16, .82); color: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; letter-spacing: .02em;
+  }
+  .live-badge i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent, #d9482b); }
+  .live-info {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 44px 20px 18px; color: #fff;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px;
+    background: linear-gradient(to top, rgba(20, 18, 16, .85), transparent);
+  }
+  .live-info strong { display: block; font-size: 20px; line-height: 1.2; color: #fff; }
+  .live-info em { display: block; font-style: normal; font-size: 14px; opacity: .85; margin-top: 2px; }
+  .live-go { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .live-card:focus-visible { outline: 3px solid var(--accent, #d9482b); outline-offset: 4px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .live-badge i { animation: live-pulse 1.8s ease-in-out infinite; }
+    @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 72, 43, .6); } 50% { box-shadow: 0 0 0 7px rgba(217, 72, 43, 0); } }
+    .live-card .live-art { transition: transform .5s ease; }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .live-card:hover .live-art { transform: scale(1.03); }
+  }
+
+  /* ============ Selected works: poori image, bina crop, bina khali jagah ============ */
+  .sel-grid { columns: 3 260px; column-gap: 20px; padding: 0 5% 70px; }
+  .sel-item {
+    position: relative; display: block; break-inside: avoid; margin: 0 0 20px;
+    border-radius: 18px; overflow: hidden; background: #e4dfd3; text-decoration: none;
+  }
+  .sel-item img { display: block; width: 100%; height: auto; }
+  .sel-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 54px 18px 16px; color: #fff;
+    background: linear-gradient(to top, rgba(20, 18, 16, .8), transparent);
+  }
+  .sel-cap span { font-size: 12px; letter-spacing: .08em; opacity: .8; }
+  .sel-cap h4 { margin: 4px 0 2px; font-size: 18px; line-height: 1.25; color: #fff; }
+  .sel-cap p { margin: 0; font-size: 14px; opacity: .85; color: #fff; }
+  .sel-item:focus-visible { outline: 3px solid var(--accent, #d9482b); outline-offset: 3px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sel-item img { transition: transform .5s ease; }
+    .sel-item:hover img { transform: scale(1.04); }
+  }
+
+  @media (max-width: 860px) {
+    .hero .hero-sub { grid-template-columns: 1fr; gap: 28px; }
+    .live-card { height: clamp(280px, 70vw, 420px); }
+  }
+</style>
+
+<!-- Start hero Area -->
+{% with art_a=artproducts1.0 art_b=artproducts1.1 %}
+<section class="hero hero--bg">
+  {# Peeche ki image: dusri live art (na ho to pehli). Fixed image chahiye to url ki jagah {% static 'img/hero-bg.jpg' %} lagao #}
+  {% if art_b %}<div class="hero-bg" style="background-image:url('{{ art_b.images.url }}')" aria-hidden="true"></div>
+  {% elif art_a %}<div class="hero-bg" style="background-image:url('{{ art_a.images.url }}')" aria-hidden="true"></div>{% endif %}
+
+  <div class="hero-top">
+    <span class="hero-num mono">N&deg;001</span>
+    <h1>Art, Held<br><span class="serif">Up Close.</span></h1>
+    <span class="hero-num mono">{% now "Y" %}</span>
+  </div>
+  <div class="hero-sub">
+    <div class="hero-cta-row">
+      <p>Discover, explore and enquire about original artworks from talented artists — curated exhibitions, real dimensions, honest pricing, all in one place.</p>
+      <a href="{% url 'art_product_list' %}" class="primary-btn text-uppercase">Browse Art Products</a>
+    </div>
+    {% if art_a %}
+    <a class="live-card" href="{% url 'view_singleproduct' art_a.id %}" aria-label="View {{ art_a.title }}, on view now">
+      <img class="live-blur" src="{{ art_a.images.url }}" alt="" aria-hidden="true">
+      <img class="live-art" src="{{ art_a.images.url }}" alt="{{ art_a.title }}">
+      <span class="live-badge"><i></i>On view now</span>
+      <span class="live-info">
+        <span><strong>{{ art_a.title }}</strong><em>{{ art_a.artist.name|default:"Unknown Artist" }}</em></span>
+        <span class="live-go">View artwork &rarr;</span>
+      </span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}
+<!-- End hero Area -->
+
+<!-- Info bar -->
+<div class="info-bar reveal">
+  <div><b>{{ works_count }}</b>Original works on view</div>
+  <div><b>{{ artists_count }}</b>Artists on view</div>
+  <div><b>&lt;24h</b>Enquiry reply time</div>
+  <div><b>100%</b>Direct from artist</div>
+</div>
+
+<!-- Start service Area -->
+<section class="service-area">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="single-service reveal">
+                  <span class="lnr lnr-clock"></span>
+                  <h4>Opening Hours</h4>
+                  <p data-num="01 — ">Mon – Fri: 10.00am to 05.00pm, Sat: 12.00pm to 03.00pm, Sunday Closed</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="single-service reveal">
+                  <span class="lnr lnr-rocket"></span>
+                  <h4>Ongoing Exhibitions</h4>
+                  <p data-num="02 — ">Browse our current collection of curated artworks from artists across every medium and style.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="single-service reveal">
+                  <span class="lnr lnr-briefcase"></span>
+                  <h4>Enquire Anytime</h4>
+                  <p data-num="03 — ">Found something you love? Send an enquiry directly from the product page and we'll hear back to you soon.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- End service Area -->
+
+<!-- Start gallery Area -->
+<div class="sec-head reveal">
+  <div><span class="tag">&#10022; On View</span><h2>Selected works</h2></div>
+  <a href="{% url 'art_product_list' %}">View full catalogue &rarr;</a>
+</div>
+<div class="sel-grid">
+  {% for i in artproducts1|slice:":6" %}
+    <a class="sel-item" href="{% url 'view_singleproduct' i.id %}">
+      <img src="{{ i.images.url }}" alt="{{ i.title }}" loading="lazy">
+      <div class="sel-cap">
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>
+        <h4>{{ i.title }}</h4>
+        <p>{{ i.artist.name|default:"Unknown Artist" }}</p>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+<!-- End gallery Area -->
+
+{% if masters_preview %}
+<div class="sec-head reveal">
+  <div><span class="tag">&#10022; Reference collection</span><h2>From the Masters</h2></div>
+  <a href="{% url 'masters_list' %}">See all masters &rarr;</a>
+</div>
+<div class="container" style="max-width:none;padding:0 5% 70px">
+  <div class="masters-grid">
+    {% for w in masters_preview %}
+    <a class="master-card reveal" href="{% url 'master_work' w.id %}">
+      <div class="m-img">{% if w.image %}<img src="{{ w.image.url }}" alt="{{ w.title }}" loading="lazy">{% else %}<div class="m-ph"><span>{{ w.title }}</span></div>{% endif %}</div>
+      <div class="m-body"><span class="fnum">{{ w.year_text }}</span><h4>{{ w.title }}</h4><p>{{ w.master.name }}</p></div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="artist-call reveal">
+  <div><h3>Are you an artist?</h3><p>Apply to showcase your work on AEMS. Our team verifies every artist, then gives you a display slot &mdash; your art stays online for the days you choose.</p></div>
+  <a href="{% url 'apply' %}" class="primary-btn text-uppercase">Apply as an artist &rarr;</a>
+</div>
+
+<!-- CTA band -->
+<div class="cta-band reveal">
+  <h2>Found something <span class="serif">you love?</span></h2>
+  <p>Send an enquiry directly — we typically reply within one business day.</p>
+  <a href="{% url 'art_product_list' %}" class="primary-btn text-uppercase">Send an Enquiry</a>
+</div>
+
+{% endblock %}

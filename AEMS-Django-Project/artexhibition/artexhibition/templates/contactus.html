@@ -1,0 +1,115 @@
+Contact · HTML
+{% extends 'base1.html' %}
+{% load static %}
+ 
+{% block content %}
+<style>
+  /* Site ke existing variables use hote hain; na mile to ye fallback colours chalenge */
+  .contact-page {
+    --ct-bg: var(--bg, #f4f1ea);
+    --ct-ink: var(--ink, #141210);
+    --ct-muted: var(--muted, #5b5750);
+    --ct-accent: var(--accent, #d9482b);
+    --ct-line: rgba(20, 18, 16, .14);
+    color: var(--ct-ink);
+    background: var(--ct-bg);
+    padding: 72px 0 88px;
+  }
+  .contact-page .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+ 
+  .contact-page .head { margin-bottom: 44px; }
+  .contact-page .head h2 { font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -.02em; max-width: 16ch; margin: 0 0 16px; }
+  .contact-page .head p { font-size: 18px; line-height: 1.6; color: var(--ct-muted); max-width: 52ch; margin: 0; }
+ 
+  .contact-page .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: stretch; }
+ 
+  /* ---- Left: contact details as one list, not separate cards ---- */
+  .contact-page .details { border-top: 1px solid var(--ct-line); }
+  .contact-page .row-item { display: flex; gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--ct-line); }
+  .contact-page .ico { flex: 0 0 44px; height: 44px; border-radius: 50%; background: rgba(217, 72, 43, .12); color: var(--ct-accent);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .contact-page .row-item h3 { font-size: 14px; font-weight: 600; color: var(--ct-muted); margin: 0 0 6px; }
+  .contact-page .row-item p, .contact-page .row-item a { font-size: 18px; line-height: 1.5; margin: 0; color: var(--ct-ink); text-decoration: none; overflow-wrap: anywhere; }
+  .contact-page .row-item a:hover { color: var(--ct-accent); }
+  .contact-page .row-item a:focus-visible { outline: 3px solid var(--ct-accent); outline-offset: 3px; border-radius: 4px; }
+ 
+  /* ---- Right: image fills its box fully ---- */
+  .contact-page .photo { border-radius: 22px; overflow: hidden; min-height: 360px; background: #e4dfd3; }
+  .contact-page .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+ 
+  @media (max-width: 860px) {
+    .contact-page { padding: 48px 0 64px; }
+    .contact-page .grid { grid-template-columns: 1fr; gap: 32px; }
+    .contact-page .photo { min-height: 240px; aspect-ratio: 16 / 10; }
+  }
+</style>
+ 
+<!-- Banner (baaki pages jaisa hi) -->
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container">
+    <div class="row d-flex align-items-center justify-content-center">
+      <div class="about-content col-lg-12">
+        <h1 class="text-white">Contact Us</h1>
+        <p class="text-white link-nav">
+          <a href="{% url 'index' %}">Home</a> <span class="lnr lnr-arrow-right"></span> <a href="{% url 'contactus' %}">Contact Us</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<div class="contact-page">
+  <div class="wrap">
+ 
+    <div class="head">
+      <h2>Talk to our team</h2>
+      <p>Questions about an artwork, an exhibition or applying as an artist? Call, write or visit us.</p>
+    </div>
+ 
+    <div class="grid">
+      <div class="details">
+ 
+        <div class="row-item">
+          <div class="ico"><span class="lnr lnr-home"></span></div>
+          <div>
+            <h3>Address</h3>
+            <p>{{ page.address }}</p>
+          </div>
+        </div>
+ 
+        <div class="row-item">
+          <div class="ico"><span class="lnr lnr-phone-handset"></span></div>
+          <div>
+            <h3>Phone</h3>
+            <a href="tel:{{ page.mobilenumber }}">{{ page.mobilenumber }}</a>
+          </div>
+        </div>
+ 
+        <div class="row-item">
+          <div class="ico"><span class="lnr lnr-envelope"></span></div>
+          <div>
+            <h3>Email</h3>
+            <a href="mailto:{{ page.email }}">{{ page.email }}</a>
+          </div>
+        </div>
+ 
+        <div class="row-item">
+          <div class="ico"><span class="lnr lnr-clock"></span></div>
+          <div>
+            <h3>Hours</h3>
+            {# Ye footer jaise hi fixed hain. Badalna ho to yahan aur footer dono mein badlo #}
+            <p>Mon to Fri, 10am to 5pm<br>Sat, 12pm to 3pm</p>
+          </div>
+        </div>
+ 
+      </div>
+ 
+      <div class="photo">
+        <img src="{% static 'img/pages/about-img.jpg' %}" alt="Gallery wall with colourful paintings">
+      </div>
+    </div>
+ 
+  </div>
+</div>
+{% endblock %}

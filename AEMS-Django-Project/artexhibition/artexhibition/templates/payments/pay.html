@@ -1,0 +1,88 @@
+{% extends 'base1.html' %}
+{% block content %}
+{% include 'sales/_style.html' %}
+<div class="sx">
+ <div class="wrap" style="max-width:560px">
+  <h2>Pay your display slot fee</h2>
+  <div id="sx-alert"></div>
+
+  <div class="card">
+    <dl>
+      <dt>Artist</dt><dd>{{ slot.artist.name }}</dd>
+      <dt>Plan</dt><dd>{{ slot.plan.name }} ({{ slot.days }} days, up to {{ slot.max_artworks }} artworks)</dd>
+      <dt>Total</dt><dd>Rs. {{ slot.amount }}</dd>
+      <dt>Already paid</dt><dd>Rs. {{ slot.amount_paid }}</dd>
+      <dt>Balance due</dt><dd><strong>Rs. {{ balance }}</strong></dd>
+      <dt>Status</dt><dd>{{ slot.get_status_display }}</dd>
+    </dl>
+
+    {% if slot.status == 'active' %}
+      <div class="note">This slot is already active. Nothing more is due.</div>
+    {% elif slot.status == 'cancelled' %}
+      <div class="alert">This offer was cancelled.</div>
+    {% elif slot.status == 'expired' %}
+      <div class="alert">This slot has ended.</div>
+    {% elif not configured %}
+      <div class="alert">Online payment is not set up yet. Please contact the gallery to pay another way.</div>
+    {% elif balance <= 0 %}
+      <div class="note">Nothing is due on this slot.</div>
+    {% else %}
+      <button id="sx-pay-btn" class="accent" style="width:100%">Pay Rs. {{ balance }} now</button>
+      <p class="muted" style="font-size:13px;margin-top:10px">Test mode - no real money is charged. Use card 4111 1111 1111 1111, any future expiry, any CVV; or any UPI id ending in @razorpay.</p>
+    {% endif %}
+  </div>
+ </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById('sx-pay-btn');
+  if (!btn) return;
+  var alertBox = document.getElementById('sx-alert');
+  function getCookie(name) {
+    var m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return m ? decodeURIComponent(m.pop()) : '';
+  }
+  function showError(msg) {
+    alertBox.innerHTML = '<div class="alert">' + msg + '</div>';
+  }
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    fetch('{% url "slot_pay_create_order" slot.payment_token %}', {
+      method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}
+    })
+      .then(function (r) { return r.json().then(function (d) { return {ok: r.ok, data: d}; }); })
+      .then(function (res) {
+        if (!res.ok) { btn.disabled = false; showError(res.data.error || 'Could not start payment.'); return; }
+        var order = res.data;
+        var rzp = new Razorpay({
+          key: order.key_id, amount: order.amount_paise, currency: order.currency,
+          name: order.name, description: order.description, order_id: order.order_id,
+          prefill: {name: order.prefill_name, email: order.prefill_email, contact: order.prefill_contact},
+          theme: {color: '#d9482b'},
+          handler: function (response) {
+            var body = new URLSearchParams(response);
+            fetch('{% url "slot_pay_verify" slot.payment_token %}', {
+              method: 'POST', headers: {'X-CSRFToken': getCookie('csrftoken')}, body: body
+            })
+              .then(function (r) { return r.json().then(function (d) { return {ok: r.ok, data: d}; }); })
+              .then(function (res2) {
+                if (res2.ok) { window.location.reload(); }
+                else { btn.disabled = false; showError(res2.data.error || 'Payment could not be verified.'); }
+              })
+              .catch(function () { btn.disabled = false; showError('Network error while verifying payment.'); });
+          },
+          modal: {ondismiss: function () { btn.disabled = false; }},
+        });
+        rzp.on('payment.failed', function (resp) {
+          btn.disabled = false;
+          showError('Payment failed: ' + (resp.error && resp.error.description ? resp.error.description : 'please try again.'));
+        });
+        rzp.open();
+      })
+      .catch(function () { btn.disabled = false; showError('Network error. Please try again.'); });
+  });
+})();
+</script>
+{% endblock %}

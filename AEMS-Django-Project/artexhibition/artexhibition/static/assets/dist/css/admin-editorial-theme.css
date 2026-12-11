@@ -1,0 +1,107 @@
+/* =========================================================
+   AEMS Admin — Editorial Theme Override (on top of AdminLTE)
+   Same ink/paper/accent language as the public site, with
+   subtle motion so the CRUD screens feel alive.
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --a-ink:#141311; --a-paper:#f4f1ea; --a-line:rgba(20,19,17,0.1);
+  --a-accent:#d94f2b; --a-accent-soft:#f3ddd2; --a-white:#fff;
+  --a-shadow:0 8px 24px rgba(20,19,17,0.08);
+  --a-shadow-lg:0 16px 36px rgba(20,19,17,0.14);
+}
+
+body, .content-wrapper{
+  font-family:'Bricolage Grotesque', sans-serif !important;
+  background:var(--a-paper) !important;
+  color:#3d3b36;
+}
+h1,h2,h3,h4,h5,h6, .card-title{ font-family:'Bricolage Grotesque',sans-serif !important; font-weight:700 !important; letter-spacing:-.01em; color:var(--a-ink); }
+
+/* ---------- Fade-in for content blocks ---------- */
+@keyframes adminFadeUp{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:translateY(0);} }
+.content-wrapper .content, .card, .info-box, .small-box{
+  animation: adminFadeUp .45s ease both;
+}
+.card:nth-of-type(2){ animation-delay:.05s; }
+.card:nth-of-type(3){ animation-delay:.1s; }
+
+/* ---------- Topbar ---------- */
+.main-header.navbar{
+  background:var(--a-paper) !important;
+  border-bottom:1px solid var(--a-line);
+  box-shadow:none;
+}
+.main-header .nav-link{ color:var(--a-ink) !important; }
+.main-header .nav-link:hover{ color:var(--a-accent) !important; }
+.navbar-badge{ background:var(--a-accent) !important; }
+
+/* ---------- Sidebar ---------- */
+.main-sidebar{
+  background:var(--a-ink) !important;
+}
+.brand-link{ border-bottom:1px solid rgba(244,241,234,0.08) !important; }
+.brand-text{ font-family:'Bricolage Grotesque',sans-serif !important; font-weight:800 !important; color:#fff !important; letter-spacing:-.02em; }
+.sidebar .user-panel .info a{ color:#fff !important; }
+.nav-sidebar > .nav-item > .nav-link{ border-radius:8px; margin:2px 8px; width:auto; transition:.2s ease; }
+.nav-sidebar > .nav-item > .nav-link:hover{ background:rgba(217,79,43,0.15) !important; transform:translateX(3px); }
+.nav-sidebar .nav-link.active, .nav-sidebar .nav-treeview .nav-link.active{
+  background:var(--a-accent) !important;
+  box-shadow:0 4px 14px rgba(217,79,43,0.35);
+}
+.nav-sidebar .nav-treeview{ background:rgba(0,0,0,0.15) !important; }
+.nav-icon{ color:rgba(244,241,234,0.75); }
+
+/* ---------- Buttons ---------- */
+.btn{ border-radius:100px !important; font-family:'Space Mono',monospace; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; transition:transform .2s ease, box-shadow .2s ease !important; border:none !important; }
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary, .btn-success{ background:var(--a-ink) !important; color:#fff !important; }
+.btn-primary:hover, .btn-success:hover{ background:var(--a-accent) !important; box-shadow:0 8px 18px rgba(217,79,43,.3); }
+.btn-danger{ background:#b23a2a !important; }
+.btn-info{ background:#3d3b36 !important; }
+.btn-warning{ background:var(--a-accent-soft) !important; color:var(--a-ink) !important; }
+
+/* ---------- Cards ---------- */
+.card{
+  border:1px solid var(--a-line) !important;
+  border-radius:14px !important;
+  box-shadow:var(--a-shadow) !important;
+  transition:box-shadow .25s ease, transform .25s ease;
+  overflow:hidden;
+}
+.card:hover{ box-shadow:var(--a-shadow-lg) !important; }
+.card-header{ background:var(--a-white) !important; border-bottom:1px solid var(--a-line) !important; font-weight:700; }
+.card-primary.card-outline{ border-top:3px solid var(--a-accent) !important; }
+
+/* ---------- Small / Info boxes (dashboard stats) ---------- */
+.small-box{ border-radius:14px !important; box-shadow:var(--a-shadow) !important; transition:transform .25s ease; }
+.small-box:hover{ transform:translateY(-4px); }
+.small-box > .small-box-footer{ background:rgba(0,0,0,0.06) !important; }
+
+/* ---------- Tables ---------- */
+.table thead th{
+  font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+  color:#8a8378; border-bottom:2px solid var(--a-line) !important;
+}
+.table td, .table th{ border-color:var(--a-line) !important; vertical-align:middle; }
+.table-hover tbody tr{ transition:background .2s ease; }
+.table-hover tbody tr:hover{ background:var(--a-accent-soft) !important; }
+
+/* ---------- Forms ---------- */
+.form-control{
+  border-radius:8px !important;
+  border:1px solid var(--a-line) !important;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.form-control:focus{ border-color:var(--a-accent) !important; box-shadow:0 0 0 3px rgba(217,79,43,0.12) !important; }
+label{ font-weight:600; color:var(--a-ink); font-size:13.5px; }
+
+/* ---------- Footer ---------- */
+.main-footer{ background:var(--a-white); border-top:1px solid var(--a-line); font-family:'Space Mono',monospace; font-size:11.5px; color:#8a8378; }
+
+/* ---------- Badges ---------- */
+.badge-success{ background:#2f7d4f !important; }
+.badge-warning{ background:var(--a-accent) !important; color:#fff !important; }
+.badge-danger{ background:#b23a2a !important; }

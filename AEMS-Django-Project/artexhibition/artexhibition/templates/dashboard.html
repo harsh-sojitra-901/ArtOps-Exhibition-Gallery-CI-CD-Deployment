@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1 class="m-0">Dashboard</h1>
+        </div><!-- /.col -->
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+          </ol>
+        </div><!-- /.col -->
+      </div><!-- /.row -->
+    </div><!-- /.container-fluid -->
+  </div>
+  <!-- /.content-header -->
+
+  <!-- Main content -->
+  <section class="content">
+    <div class="container-fluid">
+      <!-- Small boxes (Stat box) -->
+      <div class="row">
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-info">
+            <div class="inner">
+              <h3>{{artist_count}}</h3>
+
+              <p>Total Artist</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-bag"></i>
+            </div>
+            <a href="{% url 'manage_artist' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-success">
+            <div class="inner">
+              <h3>{{type_count}}</h3>
+
+              <p>Total Art Type</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-stats-bars"></i>
+            </div>
+            <a href="{% url 'manage_arttype' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-warning">
+            <div class="inner">
+              <h3>{{med_count}}</h3>
+
+              <p>Total Art Medium</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-person-add"></i>
+            </div>
+            <a href="{% url 'manage_artmedium' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+       
+      </div>
+
+       <!-- Small boxes (Stat box) -->
+       <div class="row">
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-info">
+            <div class="inner">
+              <h3>{{artprod_count}}</h3>
+
+              <p>Total Products</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-bag"></i>
+            </div>
+            <a href="{% url 'manage_artproduct' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-success">
+            <div class="inner">
+              <h3>{{unreadenq_count}}</h3>
+
+              <p>Total Unread Enquiry</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-stats-bars"></i>
+            </div>
+            <a href="{% url 'unanswered_enquiry' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+          <!-- small box -->
+          <div class="small-box bg-warning">
+            <div class="inner">
+              <h3>{{readenq_count}}</h3>
+
+              <p>Total Read Enquiry</p>
+            </div>
+            <div class="icon">
+              <i class="ion ion-person-add"></i>
+            </div>
+            <a href="{% url 'answered_enquiry' %}" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a>
+          </div>
+        </div>
+       
+      </div>
+      <!-- /.row -->
+     
+      <!-- /.row (main row) -->
+    
+      <div class="row">
+        <div class="col-lg-3 col-6"><div class="small-box bg-danger"><div class="inner"><h3>{{pending_app_count}}</h3><p>Applications to review</p></div><div class="icon"><i class="fas fa-user-check"></i></div><a href="{% url 'applications_list' %}?status=pending" class="small-box-footer">Review <i class="fas fa-arrow-circle-right"></i></a></div></div>
+        <div class="col-lg-3 col-6"><div class="small-box bg-success"><div class="inner"><h3>{{active_slot_count}}</h3><p>Active slots</p></div><div class="icon"><i class="fas fa-calendar-check"></i></div><a href="{% url 'slots_list' %}?status=active" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a></div></div>
+        <div class="col-lg-3 col-6"><div class="small-box bg-warning"><div class="inner"><h3>{{offered_slot_count}}</h3><p>Slots awaiting payment</p></div><div class="icon"><i class="fas fa-hourglass-half"></i></div><a href="{% url 'slots_list' %}?status=offered" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a></div></div>
+        <div class="col-lg-3 col-6"><div class="small-box bg-info"><div class="inner"><h3>Rs. {{revenue}}</h3><p>Slot revenue</p></div><div class="icon"><i class="fas fa-rupee-sign"></i></div><a href="{% url 'payments_list' %}" class="small-box-footer">Payments <i class="fas fa-arrow-circle-right"></i></a></div></div>
+      </div>
+      {% if expiring_slots %}
+      <div class="card"><div class="card-header"><h3 class="card-title">Slots ending in the next 14 days</h3></div>
+        <div class="card-body p-0"><table class="table table-sm mb-0">
+          {% for s in expiring_slots %}<tr><td>{{ s.artist.name }}</td><td>{{ s.plan.name }}</td><td>ends {{ s.end_date|date:"d M Y" }} ({{ s.days_left }} days)</td><td><a href="{% url 'slot_detail' s.pk %}" class="btn btn-sm btn-primary">Open</a></td></tr>{% endfor %}
+        </table></div></div>
+      {% endif %}
+</div><!-- /.container-fluid -->
+  </section>  {% endblock %}

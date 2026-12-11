@@ -1,0 +1,37 @@
+{% extends 'base1.html' %}
+{% block content %}
+{% include 'sales/_style.html' %}
+<div class="sx">
+ <div class="wrap" style="max-width:640px">
+  <h2>Confirm your purchase</h2>
+  {% include 'sales/_messages.html' %}
+  <div class="card art" style="margin-top:20px">
+    <img src="{{ art.images.url }}" alt="{{ art.title }}">
+    <h3>{{ art.title }}</h3>
+    <dl>
+      <dt>Artist</dt><dd>{{ sale.artist.name }}</dd>
+      <dt>Price</dt><dd>Rs. {{ sale.agreed_price }}</dd>
+      <dt>Reference</dt><dd>{{ sale.reference }}</dd>
+    </dl>
+
+    {% if sale.status == 'reported' %}
+      <p>The artist says you bought this artwork for the price above. Is that correct?</p>
+      <form method="post">{% csrf_token %}
+        <label for="id_note">If something is wrong, tell us what</label>
+        <textarea id="id_note" name="note" rows="3" maxlength="1000"></textarea>
+        <div class="row">
+          <button class="accent" name="action" value="confirm">Yes, I bought it</button>
+          <button class="ghost" name="action" value="dispute">Something is wrong</button>
+        </div>
+      </form>
+    {% elif sale.status == 'disputed' %}
+      <div class="note">Thanks. We have your note and our team will contact you.</div>
+    {% elif sale.status == 'confirmed' or sale.status == 'commission_paid' %}
+      <div class="note">Confirmed. Thank you for your purchase. A receipt was sent to your e-mail.</div>
+    {% else %}
+      <div class="note">This sale was cancelled.</div>
+    {% endif %}
+  </div>
+ </div>
+</div>
+{% endblock %}

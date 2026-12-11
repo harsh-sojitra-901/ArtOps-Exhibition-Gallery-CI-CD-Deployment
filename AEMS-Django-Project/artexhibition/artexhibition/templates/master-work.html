@@ -1,0 +1,46 @@
+{% extends 'base1.html' %}
+{% block content %}
+<section class="banner-area relative" id="home"><div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white" style="font-size:clamp(28px,4vw,56px)">{{ work.title }}</h1>
+    <p class="text-white link-nav"><a href="{% url 'masters_list' %}">Masters</a> &nbsp;/&nbsp; {{ work.master.name }}</p></div></div></div>
+</section>
+<section class="section-gap"><div class="container">
+  <div class="row">
+    <div class="col-lg-7 mb-4">
+      {% if work.image %}<div class="p-main"><img src="{{ work.image.url }}" alt="{{ work.title }}"></div>
+      {% else %}<div class="m-ph" style="height:360px;border-radius:20px"><span>{{ work.title }}</span></div>{% endif %}
+    </div>
+    <div class="col-lg-5">
+      <span class="fnum">{{ work.year_text }}</span>
+      <h2>{{ work.title }}</h2>
+      <p style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px">{{ work.master.name }}{% if work.master.lifespan %} &middot; {{ work.master.lifespan }}{% endif %}</p>
+      <div class="spec-grid">
+        <div><p><strong>Medium</strong>{{ work.medium|default:"-" }}</p></div>
+        <div><p><strong>Collection</strong>{{ work.museum|default:"-" }}</p></div>
+      </div>
+      {% if work.description %}<p>{{ work.description }}</p>{% endif %}
+      {% if work.master.bio %}<p class="muted-note" style="text-align:left">{{ work.master.bio }}</p>{% endif %}
+      <p class="muted-note" style="text-align:left"><strong>Not for sale.</strong> {{ work.license_note }}.
+        {% if work.source_url %}Source: <a href="{{ work.source_url }}" target="_blank" rel="noopener noreferrer">{{ work.source_name|default:"original source" }}</a>{% endif %}</p>
+    </div>
+  </div>
+  {% if more %}
+  <div class="sec-head" style="padding:50px 0 20px"><div><span class="tag">&#10022; More</span><h2>More by {{ work.master.name }}</h2></div></div>
+  <div class="masters-grid">
+    {% for w in more %}<a class="master-card" href="{% url 'master_work' w.id %}"><div class="m-img">{% if w.image %}<img src="{{ w.image.url }}" alt="">{% else %}<div class="m-ph"><span>{{ w.title }}</span></div>{% endif %}</div><div class="m-body"><span class="fnum">{{ w.year_text }}</span><h4>{{ w.title }}</h4></div></a>{% endfor %}
+  </div>
+  {% endif %}
+</div></section>
+<style>
+  .p-main { max-width: 100%; }
+  .p-main img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 80vh;       /* bahut lambi painting screen se bahar na jaye */
+      object-fit: contain;
+      border-radius: 20px;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block content %}
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">Thank you</h1>
+  </div></div></div>
+</section>
+<section class="section-gap"><div class="container" style="max-width:720px;text-align:center">
+  <h2>Your enquiry is on its way</h2>
+  <p style="font-size:18px">Your enquiry number is</p>
+  <p class="plan-price" style="font-size:42px">{{ enquirynumber }}</p>
+  <p>We will contact you soon. Keep this number for reference.</p>
+  <a href="{% url 'art_product_list' %}" class="primary-btn text-uppercase">Keep browsing</a>
+</div></section>
+{% endblock %}

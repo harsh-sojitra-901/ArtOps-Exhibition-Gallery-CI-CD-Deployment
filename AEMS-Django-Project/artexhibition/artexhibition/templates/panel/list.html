@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"><h1>{{ title }}</h1></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+          <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="content">
+  <div class="container-fluid">
+    {% include 'panel/_messages.html' %}
+    <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <div>
+          {% for t in tabs %}
+            <a href="{{ t.url }}" class="btn btn-sm {% if t.active %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ t.label }}</a>
+          {% endfor %}
+          {% if total %}<strong>{{ total }}</strong>{% endif %}
+        </div>
+        {% if add %}<a href="{{ add.0 }}" class="btn btn-success">{{ add.1 }}</a>{% endif %}
+      </div>
+      <div class="card-body">
+        {% if note %}<p class="text-muted">{{ note }}</p>{% endif %}
+        <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+          <thead><tr><th>#</th>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Action</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              {% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+              <td class="text-nowrap">
+                {% for a in row.actions %}
+                  {% if a.method == 'post' %}
+                  <form method="post" action="{{ a.url }}" class="d-inline"{% if a.confirm %} onsubmit="return confirm('{{ a.confirm }}');"{% endif %}>{% csrf_token %}<button type="submit" class="btn btn-sm {{ a.css }}">{{ a.label }}</button></form>
+                  {% else %}
+                  <a href="{{ a.url }}" class="btn btn-sm {{ a.css }}">{{ a.label }}</a>
+                  {% endif %}
+                {% endfor %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="{{ headers|length|add:2 }}" class="text-center text-muted">Nothing here yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        <div class="pagination" style="padding-top:10px;text-align:center;">
+          <span class="step-links">
+            {% if page.has_previous %}<a href="?status={{ request.GET.status }}&page=1">&laquo; first</a> <a href="?status={{ request.GET.status }}&page={{ page.previous_page_number }}">previous</a>{% endif %}
+            <span class="current">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a href="?status={{ request.GET.status }}&page={{ page.next_page_number }}">next</a> <a href="?status={{ request.GET.status }}&page={{ page.paginator.num_pages }}">last &raquo;</a>{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

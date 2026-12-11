@@ -1,0 +1,5 @@
+Django>=4.2,<5.2
+Pillow>=10.0
+# MySQL driver - install ONE of these two:
+mysqlclient>=2.1; platform_system != "Windows"
+pymysql>=1.1

@@ -1,0 +1,25 @@
+{% extends 'base1.html' %}
+{% block content %}
+<section class="banner-area relative" id="home"><div class="overlay overlay-bg"></div>
+  <div class="container"><div class="row d-flex align-items-center justify-content-center"><div class="about-content col-lg-12">
+    <h1 class="text-white">Application status</h1>
+    <p class="text-white link-nav"><a href="{% url 'apply' %}">For Artists</a> &nbsp;/&nbsp; Status</p></div></div></div>
+</section>
+{% include '_pub_messages.html' %}
+<section class="section-gap"><div class="container" style="max-width:640px">
+  <form method="post" class="apply-form">{% csrf_token %}
+    <div class="fg"><label>Reference number</label><input type="text" name="reference" placeholder="AP-123456" required value="{{ form.reference.value|default:'' }}"></div>
+    <div class="fg"><label>E-mail used to apply</label><input type="email" name="email" required value="{{ form.email.value|default:'' }}"></div>
+    <button class="primary-btn text-uppercase" type="submit">Check</button>
+  </form>
+  {% if result %}
+  <div class="status-card">
+    <span class="fnum">{{ result.reference }}</span>
+    <h3>{{ result.get_status_display }}</h3>
+    <p>Applied on {{ result.submitted_at|date:"d M Y" }} &middot; {{ result.samples.count }} sample artwork{{ result.samples.count|pluralize }}</p>
+    {% if result.public_note %}<p><strong>Message from our team:</strong><br>{{ result.public_note|linebreaksbr }}</p>{% endif %}
+    {% if result.status == 'approved' %}<p>You are verified! We will contact you with the available display slots.</p>{% endif %}
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

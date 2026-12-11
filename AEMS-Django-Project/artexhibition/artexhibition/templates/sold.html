@@ -1,0 +1,31 @@
+{% extends 'base1.html' %}
+{% block content %}
+{% include 'sales/_style.html' %}
+<div class="sx">
+ <div class="wrap">
+  <h2>Sold works</h2>
+  <p class="muted">{{ sold_count }} artwork{{ sold_count|pluralize }} found a home through AEMS.</p>
+
+  {% if artproducts %}
+  <div class="sold-grid">
+    {% for a in artproducts %}
+    <a class="sold-card" href="{% url 'view_singleproduct' a.id %}">
+      <span class="tag">SOLD</span>
+      <img src="{{ a.images.url }}" alt="{{ a.title }}" loading="lazy">
+      <div class="cap">
+        <h4>{{ a.title }}</h4>
+        <span class="muted">{{ a.artist.name|default:"AEMS" }}{% if a.sold_at %} &middot; {{ a.sold_at|date:"M Y" }}{% endif %}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="pager">
+    {% if artproducts.has_previous %}<a class="btn-l" href="?page={{ artproducts.previous_page_number }}">&larr; Newer</a>{% endif %}
+    {% if artproducts.has_next %}<a class="btn-l" href="?page={{ artproducts.next_page_number }}">Older &rarr;</a>{% endif %}
+  </div>
+  {% else %}
+    <p style="margin-top:28px">No sales yet. Browse the <a href="{% url 'art_product_list' %}">current exhibitions</a>.</p>
+  {% endif %}
+ </div>
+</div>
+{% endblock %}

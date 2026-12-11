@@ -1,0 +1,169 @@
+About · HTML
+{% extends 'base1.html' %}
+{% load static %}
+ 
+{% block content %}
+<style>
+  /* Site ke existing variables use hote hain; na mile to ye fallback colours chalenge */
+  .about-page {
+    --ab-bg: var(--bg, #f4f1ea);
+    --ab-ink: var(--ink, #141210);
+    --ab-muted: var(--muted, #5b5750);
+    --ab-accent: var(--accent, #d9482b);
+    --ab-line: rgba(20, 18, 16, .14);
+    color: var(--ab-ink);
+  }
+  .about-page .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+ 
+  /* ---- Intro ---- */
+  .about-page .intro { padding: 72px 0 48px; }
+  .about-page .intro h2 {
+    font-size: clamp(34px, 5.4vw, 68px);
+    line-height: 1.04;
+    letter-spacing: -.02em;
+    max-width: 16ch;
+    margin: 0 0 20px;
+  }
+  .about-page .intro p { font-size: 19px; line-height: 1.6; max-width: 52ch; color: var(--ab-muted); margin: 0; }
+ 
+  /* ---- Story: image + text ---- */
+  .about-page .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; padding: 24px 0 72px; }
+  .about-page .story-img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; background: #e4dfd3; }
+  .about-page .story-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .about-page .story-text h3 { font-size: clamp(26px, 3vw, 38px); line-height: 1.15; margin: 0 0 18px; }
+  .about-page .story-text p { font-size: 17px; line-height: 1.75; color: var(--ab-muted); max-width: 60ch; margin: 0 0 16px; }
+  .about-page .pull {
+    margin: 28px 0 0; padding-left: 20px; border-left: 3px solid var(--ab-accent);
+    font-family: 'Instrument Serif', serif; font-style: italic; font-size: 24px; line-height: 1.35; color: var(--ab-ink);
+  }
+ 
+  /* ---- Numbers (optional, tabhi dikhte hain jab view se 'stats' aaye) ---- */
+  .about-page .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ab-line); border-bottom: 1px solid var(--ab-line); }
+  .about-page .stats div { padding: 32px 24px; }
+  .about-page .stats div + div { border-left: 1px solid var(--ab-line); }
+  .about-page .stats strong { display: block; font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -.02em; }
+  .about-page .stats span { display: block; margin-top: 8px; color: var(--ab-muted); font-size: 15px; }
+ 
+  /* ---- Visitor ke liye 3 steps (ye sach mein ek sequence hai) ---- */
+  .about-page .steps { padding: 80px 0; }
+  .about-page .steps h3 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 36px; }
+  .about-page .steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: s; }
+  .about-page .steps li { counter-increment: s; padding: 0 28px 0 0; }
+  .about-page .steps li + li { padding-left: 28px; border-left: 1px solid var(--ab-line); }
+  .about-page .steps li::before { content: counter(s); display: block; font-size: 15px; font-weight: 700; color: var(--ab-accent); margin-bottom: 12px; }
+  .about-page .steps h4 { font-size: 20px; margin: 0 0 8px; }
+  .about-page .steps li p { margin: 0; color: var(--ab-muted); line-height: 1.65; font-size: 16px; }
+ 
+  /* ---- Closing band ---- */
+  .about-page .band { background: var(--ab-ink); color: #f4f1ea; border-radius: 26px; padding: 56px 48px; margin-bottom: 80px;
+    display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .about-page .band h3 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.2; max-width: 22ch; color: #f4f1ea; }
+  .about-page .band .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .about-page .band a { padding: 14px 26px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .about-page .band .primary { background: var(--ab-accent); color: #fff; }
+  .about-page .band .ghost { border: 1px solid rgba(244, 241, 234, .4); color: #f4f1ea; }
+  .about-page .band a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+ 
+  /* ---- Ek hi entrance: image page load pe halka sa khulti hai ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .about-page .story-img { animation: ab-reveal .9s ease-out both; }
+    @keyframes ab-reveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  }
+ 
+  @media (max-width: 860px) {
+    .about-page .story { grid-template-columns: 1fr; gap: 32px; }
+    .about-page .story-img { aspect-ratio: 16 / 11; }
+    .about-page .stats, .about-page .steps ol { grid-template-columns: 1fr; }
+    .about-page .stats div + div, .about-page .steps li + li { border-left: 0; border-top: 1px solid var(--ab-line); padding-left: 0; padding-top: 24px; margin-top: 24px; }
+    .about-page .band { padding: 40px 28px; }
+  }
+</style>
+ 
+<!-- Banner (baaki pages jaisa hi) -->
+<section class="banner-area relative" id="home">
+  <div class="overlay overlay-bg"></div>
+  <div class="container">
+    <div class="row d-flex align-items-center justify-content-center">
+      <div class="about-content col-lg-12">
+        <h1 class="text-white">About Us</h1>
+        <p class="text-white link-nav">
+          <a href="{% url 'index' %}">Home</a> <span class="lnr lnr-arrow-right"></span> <a href="{% url 'aboutus' %}">About Us</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<div class="about-page">
+ 
+  <!-- Intro -->
+  <section class="intro">
+    <div class="wrap">
+      <h2>A calm place to look at original art</h2>
+      <p>We bring working artists and art lovers together online, with real sizes, honest prices and a direct way to ask about any piece.</p>
+    </div>
+  </section>
+ 
+  <!-- Story -->
+  <section>
+    <div class="wrap story">
+      <div class="story-img">
+        <img src="{% static 'img/pages/about-img.jpg' %}" alt="Gallery wall with colourful paintings">
+      </div>
+      <div class="story-text">
+        <h3>About Us</h3>
+        {# Ye text Admin > Website Pages se aata hai, wahin se edit karo #}
+        <p>{{ page.aboutus }}</p>
+        <p class="pull">Every artist is checked by our team before a single work goes online.</p>
+      </div>
+    </div>
+  </section>
+ 
+  {% if stats %}
+  <!-- Numbers: view mein context 'stats' bhejoge tabhi dikhega -->
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div><strong>{{ stats.artists }}</strong><span>Verified artists</span></div>
+        <div><strong>{{ stats.artworks }}</strong><span>Artworks online</span></div>
+        <div><strong>{{ stats.enquiries }}</strong><span>Enquiries answered</span></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+ 
+  <!-- How visitors use the site -->
+  <section class="steps">
+    <div class="wrap">
+      <h3>How it works for visitors</h3>
+      <ol>
+        <li>
+          <h4>Browse</h4>
+          <p>Filter exhibitions by art type, medium and price to find work you like.</p>
+        </li>
+        <li>
+          <h4>Ask</h4>
+          <p>Send an enquiry from any artwork page. Our team replies with the artist's answer.</p>
+        </li>
+        <li>
+          <h4>Follow up</h4>
+          <p>We share the artist's details so you can finalise the purchase directly.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+ 
+  <!-- Closing band -->
+  <div class="wrap">
+    <div class="band">
+      <h3>Are you an artist? Show your work here.</h3>
+      <div class="btns">
+        {# TODO: href="#" ki jagah apne "For Artists" nav link wala URL daalo (base1.html se copy karo) #}
+        <a class="primary" href="#">Apply as an artist</a>
+        <a class="ghost" href="{% url 'masters_list' %}">See the Masters</a>
+      </div>
+    </div>
+  </div>
+ 
+</div>
+{% endblock %}

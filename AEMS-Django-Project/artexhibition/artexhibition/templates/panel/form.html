@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="row mb-2">
+      <div class="col-sm-6"><h1>{{ title }}</h1></div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right">
+          <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+          <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="content">
+  <div class="container-fluid">
+    {% include 'panel/_messages.html' %}
+    <div class="row"><div class="col-md-9">
+      <div class="card card-primary card-outline">
+        <form method="post" action="{{ form_action }}"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+          {% csrf_token %}
+          {% for k, v in hidden.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          <div class="card-body">
+            {% if existing_images %}
+            <div class="form-group"><label>Current images</label><div>
+              {% for img in existing_images %}<img src="{{ img.url }}" width="90" height="90" style="object-fit:cover;border-radius:8px;margin:0 6px 6px 0;">{% endfor %}
+            </div><small class="text-muted">Choose a new file below only if you want to replace one.</small></div>
+            {% endif %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+            <div class="form-group{% if field.field.widget.input_type == 'checkbox' %} form-check{% endif %}">
+              {% if field.field.widget.input_type == 'checkbox' %}
+                {{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {% else %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                {{ field }}
+              {% endif %}
+              {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+              {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="card-footer">
+            <button type="submit" class="btn btn-primary">{{ submit_label|default:"Save" }}</button>
+            <a href="{% url back_url %}" class="btn btn-default">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div></div>
+  </div>
+</section>
+{% endblock %}
